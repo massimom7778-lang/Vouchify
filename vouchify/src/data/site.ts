@@ -18,7 +18,7 @@ export const site = {
   tagline: 'NFC review stands and plates for counters that get busy.',
   description:
     'A stand that sits on your counter. Customers tap their phone. Your Google review page opens. That is it.',
-  supportEmail: 'support@vouchify.ca',
+  supportEmail: 'vouchifynfc@gmail.com',
   // NEXT_PUBLIC_SITE_URL also drives siteOrigin() in lib/stripe.ts (Stripe
   // redirects, dashboard links); this is the same origin used for canonicals,
   // OpenGraph, and the sitemap, so a domain change only has to happen once,
