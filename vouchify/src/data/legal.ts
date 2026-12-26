@@ -68,20 +68,13 @@ export const legalPages: readonly LegalPage[] = [
     slug: 'returns',
     title: 'Returns',
     summary: 'Thirty days, no restocking fee, and free replacements for anything that fails.',
-    updated: '2026-08-01',
+    updated: '2026-12-26',
     sections: [
       {
         heading: 'The window',
         body: [
           `You have ${site.returns.windowDays} days from delivery to return an order for a full refund. There is no restocking fee.`,
           'Stands must be in resalable condition. A stand that has sat on a counter for a week is fine; one with a logo sticker over the QR code is not.',
-        ],
-      },
-      {
-        heading: 'Custom printing',
-        body: [
-          'Stands printed with your logo cannot be returned for a refund, because they cannot be sold to anyone else. We email a proof before printing so nothing goes to press unapproved.',
-          'If a printed order arrives wrong, wrong logo, wrong placement, wrong colour, that is our error and we reprint it at no charge.',
         ],
       },
       {
