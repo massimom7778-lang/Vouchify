@@ -102,8 +102,7 @@ export const faqs: readonly FaqEntry[] = [
     id: 'logo',
     question: 'Can I get my logo on it?',
     answer: [
-      'Yes, $29 once per order, however many stands are in it. Send a PNG, SVG, or PDF after checkout and we email a proof before anything is printed.',
-      'Printing adds one business day to processing.',
+      'Not right now. Every stand comes in the same black design, programmed to your own review link.',
     ],
     topics: ['product'],
     onProduct: true,
