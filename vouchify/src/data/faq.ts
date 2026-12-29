@@ -133,7 +133,7 @@ export const faqs: readonly FaqEntry[] = [
     question: 'What happens if one stops working?',
     answer: [
       'We replace it. The chips have no moving parts and no battery to die, but if one fails we ship a programmed replacement at no charge.',
-      'Unopened orders can be returned within 30 days for a refund.',
+      'Orders can be returned within 30 days for a refund, as long as the stands are in resalable condition.',
     ],
     topics: ['product', 'shipping'],
   },
