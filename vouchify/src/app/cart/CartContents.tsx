@@ -18,7 +18,7 @@ import {
 import { coreProduct } from '@/data/products';
 import { site } from '@/data/site';
 
-export function CartContents() {
+export function CartContents({ handDelivery = false }: { handDelivery?: boolean }) {
   const lines = useCart((s) => s.lines);
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
@@ -234,9 +234,11 @@ export function CartContents() {
               </dd>
             </div>
             <div className="flex items-baseline justify-between">
-              <dt className="text-sm text-warm-700">Shipping</dt>
+              <dt className="text-sm text-warm-700">
+                {handDelivery ? 'Hand delivery' : 'Shipping'}
+              </dt>
               <dd data-numeric className="text-sm font-semibold">
-                {shipping.qualifies ? 'Free' : formatMoney(site.flatShippingCents)}
+                {handDelivery || shipping.qualifies ? 'Free' : formatMoney(site.flatShippingCents)}
               </dd>
             </div>
             <div className="flex items-baseline justify-between border-t border-warm-300 pt-3">
@@ -244,7 +246,7 @@ export function CartContents() {
                 Total before tax
               </dt>
               <dd>
-                <Price cents={subtotal + shippingCents(lines)} size="md" />
+                <Price cents={subtotal + (handDelivery ? 0 : shippingCents(lines))} size="md" />
               </dd>
             </div>
           </dl>

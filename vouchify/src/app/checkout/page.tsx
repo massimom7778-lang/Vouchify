@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { CheckoutForm } from './CheckoutForm';
 import { Eyebrow, Section } from '@/components/ui';
+import { HAND_DELIVERY_COOKIE } from '@/lib/hand-delivery';
 
 export const metadata: Metadata = {
   title: 'Checkout',
@@ -13,6 +15,7 @@ export default async function CheckoutPage({
   searchParams: Promise<{ cancelled?: string }>;
 }) {
   const { cancelled } = await searchParams;
+  const canHandDeliver = (await cookies()).get(HAND_DELIVERY_COOKIE)?.value === '1';
 
   return (
     <main id="main">
@@ -35,7 +38,7 @@ export default async function CheckoutPage({
         ) : null}
 
         <div className="mt-10">
-          <CheckoutForm />
+          <CheckoutForm canHandDeliver={canHandDeliver} />
         </div>
       </Section>
     </main>

@@ -6,6 +6,8 @@ import { checkoutRequestSchema } from '@/lib/schemas';
 import { orderBump } from '@/data/products';
 import { describeCounts } from '@/lib/format';
 import { site } from '@/data/site';
+import { cookies } from 'next/headers';
+import { HAND_DELIVERY_COOKIE } from '@/lib/hand-delivery';
 
 export const runtime = 'nodejs';
 
@@ -57,6 +59,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: 'The cart is empty.' }, { status: 400 });
   }
 
+  const handDelivery =
+    parsed.data.handDelivery && (await cookies()).get(HAND_DELIVERY_COOKIE)?.value === '1';
+
   const stripe = getStripe();
   const origin = siteOrigin();
 
@@ -83,24 +88,29 @@ export async function POST(request: Request) {
         setup_future_usage: 'off_session',
         description: `${site.name} order — ${describeCounts(order.standCount, order.plateCount)}`,
       },
-      shipping_address_collection: { allowed_countries: ['CA', 'US'] },
-      shipping_options: [
-        {
-          shipping_rate_data: {
-            type: 'fixed_amount',
-            display_name:
-              order.shippingCents === 0 ? 'Free shipping' : 'Standard shipping',
-            fixed_amount: {
-              amount: order.shippingCents,
-              currency: site.currency.toLowerCase(),
-            },
-            delivery_estimate: {
-              minimum: { unit: 'business_day', value: 3 },
-              maximum: { unit: 'business_day', value: 9 },
-            },
-          },
-        },
-      ],
+      // Handed over in person: nothing to ship, so no address and no fee.
+      ...(handDelivery
+        ? {}
+        : {
+            shipping_address_collection: { allowed_countries: ['CA', 'US'] as const },
+            shipping_options: [
+              {
+                shipping_rate_data: {
+                  type: 'fixed_amount' as const,
+                  display_name:
+                    order.shippingCents === 0 ? 'Free shipping' : 'Standard shipping',
+                  fixed_amount: {
+                    amount: order.shippingCents,
+                    currency: site.currency.toLowerCase(),
+                  },
+                  delivery_estimate: {
+                    minimum: { unit: 'business_day' as const, value: 3 },
+                    maximum: { unit: 'business_day' as const, value: 9 },
+                  },
+                },
+              },
+            ],
+          }),
       customer_email: parsed.data.email,
       metadata: {
         reviewLink: parsed.data.reviewLink ?? '',
@@ -115,6 +125,7 @@ export async function POST(request: Request) {
         color: order.lines.find((line) => line.color)?.color ?? 'black',
         linkPlan: order.needsPerUnitLinks ? 'per-unit' : 'shared',
         orderBump: parsed.data.bump ? orderBump.sku : '',
+        delivery: handDelivery ? 'hand' : 'ship',
       },
       success_url: `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/checkout?cancelled=1`,

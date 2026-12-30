@@ -34,13 +34,14 @@ function checkoutErrorMessage(fieldMessage: string | undefined, serverError?: st
   return `${headline} If this keeps happening, email ${site.supportEmail} and we will take the order by hand.`;
 }
 
-export function CheckoutForm() {
+export function CheckoutForm({ canHandDeliver = false }: { canHandDeliver?: boolean }) {
   const lines = useCart((s) => s.lines);
   const reviewLink = useCart((s) => s.reviewLink);
   const setReviewLink = useCart((s) => s.setReviewLink);
   const ready = useCartReady();
 
   const [bump, setBump] = useState(false);
+  const [handDelivery, setHandDelivery] = useState(canHandDeliver);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'starting' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +100,8 @@ export function CheckoutForm() {
   // from this same withBump, was still charging the flat fee — with nothing
   // on the page explaining why.
   const withBump = itemsTotal + (bump ? bumpPrice : 0);
-  const shippingAmount = withBump >= site.freeShippingThresholdCents ? 0 : site.flatShippingCents;
+  const shippingAmount =
+    handDelivery || withBump >= site.freeShippingThresholdCents ? 0 : site.flatShippingCents;
   const total = withBump + shippingAmount;
 
   async function startCheckout() {
@@ -127,6 +129,7 @@ export function CheckoutForm() {
             linkMode: line.linkMode,
           })),
           bump,
+          handDelivery,
           reviewLink: reviewLink || undefined,
           email: email || undefined,
         }),
@@ -251,7 +254,9 @@ export function CheckoutForm() {
                 </dd>
               </div>
               <div className="flex items-baseline justify-between">
-                <dt className="text-sm text-warm-700">Shipping</dt>
+                <dt className="text-sm text-warm-700">
+                  {handDelivery ? 'Hand delivery' : 'Shipping'}
+                </dt>
                 <dd data-numeric className="text-sm font-semibold">
                   {shippingAmount === 0 ? 'Free' : formatMoney(shippingAmount)}
                 </dd>
@@ -266,6 +271,21 @@ export function CheckoutForm() {
               </div>
             </dl>
             <p className="mt-1 text-right text-xs text-warm-600">All prices in CAD</p>
+
+            {canHandDeliver ? (
+              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-sm border border-warm-300 bg-paper px-3 py-2">
+                <input
+                  type="checkbox"
+                  checked={handDelivery}
+                  onChange={(event) => setHandDelivery(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#C9A961]"
+                />
+                <span className="text-xs text-warm-700">
+                  <span className="block font-semibold text-ink">Hand delivery, free</span>
+                  Vaughan area, delivered in person. Untick this to have it mailed instead.
+                </span>
+              </label>
+            ) : null}
 
             {shippingAmount > 0 ? (
               <p data-numeric className="mt-3 text-xs text-warm-600">

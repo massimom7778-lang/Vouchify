@@ -41,6 +41,8 @@ export const checkoutRequestSchema = z.object({
     })
     .optional(),
   email: z.string().trim().email().max(254).optional(),
+  /** Asked for by the form, but only honoured when /local set its cookie. */
+  handDelivery: z.boolean().default(false),
 });
 
 export type CheckoutRequest = z.infer<typeof checkoutRequestSchema>;

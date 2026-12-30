@@ -11,6 +11,7 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         '/cart',
         '/checkout',
+        '/local',
         '/thank-you',
         '/styleguide',
         '/api/',

@@ -1,3 +1,4 @@
+import { HAND_DELIVERY_LABEL } from '@/lib/hand-delivery';
 import 'server-only';
 import type Stripe from 'stripe';
 import { getStore } from '@/lib/store';
@@ -160,6 +161,19 @@ export function shippingFromSession(session: Stripe.Checkout.Session): ShippingA
     withShipping.collected_information?.shipping_details ??
     withShipping.shipping_details ??
     null;
+
+  if (session.metadata?.delivery === 'hand') {
+    return {
+      name: session.customer_details?.name ?? null,
+      line1: HAND_DELIVERY_LABEL,
+      line2: null,
+      city: null,
+      region: null,
+      postalCode: null,
+      country: null,
+      phone: session.customer_details?.phone ?? null,
+    };
+  }
 
   const address = details?.address ?? session.customer_details?.address ?? null;
 

@@ -25,6 +25,7 @@ interface OrderView {
   totalCents: number | null;
   currency: string;
   reviewLink: string;
+  handDelivery: boolean;
   minutesLeft: number;
   upsellRedeemed: boolean;
   /** True once the upsell can no longer be offered — either genuinely
@@ -102,6 +103,7 @@ async function loadOrder(sessionId: string): Promise<OrderView | null> {
       totalCents: session.amount_total,
       currency: (session.currency ?? site.currency).toUpperCase(),
       reviewLink: session.metadata?.reviewLink ?? '',
+      handDelivery: session.metadata?.delivery === 'hand',
       minutesLeft: Math.max(0, Math.ceil(remaining / 60)),
       upsellRedeemed: session.metadata?.upsellStatus === 'redeemed',
       upsellClosed:
@@ -195,7 +197,9 @@ export default async function ThankYouPage({
                   order?.reviewLink
                     ? 'We program every chip to the review link you gave us and test it.'
                     : 'We email you for your Google review link, then program and test every chip.',
-                  'The order ships with tracking. Canada 3–7 business days, US 5–9.',
+                  order?.handDelivery
+                    ? 'We hand it to you in person. Nothing goes in the mail.'
+                    : 'The order ships with tracking. Canada 3–7 business days, US 5–9.',
                   'Put the first one on the counter. It works out of the box, nothing to set up.',
                 ].map((text, index) => (
                   <li key={text} className="flex gap-4 py-4">
