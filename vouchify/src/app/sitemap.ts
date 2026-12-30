@@ -62,6 +62,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
       changeFrequency: 'monthly',
     },
+    {
+      path: '/guides/google-review-stand-canada',
+      file: 'src/app/guides/google-review-stand-canada/page.tsx',
+      priority: 0.7,
+      changeFrequency: 'monthly',
+    },
     { path: '/faq', file: 'src/app/faq/page.tsx', priority: 0.7, changeFrequency: 'monthly' },
     {
       path: '/multi-location',

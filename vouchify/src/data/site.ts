@@ -71,6 +71,7 @@ export const footerNav: readonly { heading: string; links: readonly NavLink[] }[
     heading: 'Learn',
     links: [
       { href: '/how-it-works', label: 'How it works' },
+      { href: '/guides/google-review-stand-canada', label: 'Buying guide' },
       { href: '/faq', label: 'FAQ' },
       { href: '/multi-location', label: 'Multi-location quote' },
     ],
